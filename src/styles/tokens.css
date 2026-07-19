@@ -1,0 +1,43 @@
+:root {
+	/* ---- Palette: cinematic, restrained, warm ---- */
+	--ink: #160a1b; /* near-black plum — night scenes */
+	--ink-2: #1f1026; /* lifted night — surfaces on dark */
+	--porcelain: #f6f1ef; /* warm near-white — intimate scenes */
+	--porcelain-2: #efe7e4; /* secondary light surface */
+	--blossom: #deafc2; /* soft pink */
+	--petal: #d480bb; /* accent pink */
+	--lavender: #a775c9; /* accent violet */
+
+	--text-on-dark: rgba(246, 241, 239, 0.92);
+	--text-on-dark-soft: rgba(246, 241, 239, 0.55);
+	--text-on-light: #2a1a2e;
+	--text-on-light-soft: #6a5a6e;
+
+	/* ---- Typography ---- */
+	--font-display: 'Cormorant Garamond', Georgia, 'Times New Roman', serif;
+	--font-body: 'DM Sans', system-ui, -apple-system, sans-serif;
+
+	/* ---- Fluid type scale (calmer ceilings — less overwhelm on desktop) ---- */
+	--step--1: clamp(0.75rem, 0.72rem + 0.15vw, 0.85rem);
+	--step-0: clamp(0.95rem, 0.92rem + 0.2vw, 1.08rem);
+	--step-1: clamp(1.15rem, 1.05rem + 0.7vw, 1.55rem);
+	--step-2: clamp(1.45rem, 1.2rem + 1.5vw, 2.15rem);
+	--step-3: clamp(1.85rem, 1.35rem + 2.2vw, 3rem);
+	--step-5: clamp(3.2rem, 1.2rem + 9vw, 8.5rem);
+
+	/* ---- Spacing rhythm (more air between beats) ---- */
+	--space-2xs: 0.5rem;
+	--space-xs: 0.85rem;
+	--space-sm: 1.35rem;
+	--space-md: 2.25rem;
+	--space-lg: 4.5rem;
+	--space-xl: 8rem;
+
+	/* ---- Shape + motion ---- */
+	--radius: 16px;
+	--radius-lg: 26px;
+	--ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+	--ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+	--maxw: 1200px;
+	--measure: 38rem;
+}

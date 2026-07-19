@@ -1,0 +1,209 @@
+import { useEffect, useRef, useState, type CSSProperties } from 'react'
+import { SelfieSegmentation } from '@mediapipe/selfie_segmentation'
+import { WebcamPixelGrid } from './ui/webcam-pixel-grid'
+import { acquireCamera, releaseCamera } from '../lib/camera-stream'
+
+type LiveCamProps = {
+	backgroundColor?: string
+	monochromeColor?: string
+	gridCols?: number
+	gridRows?: number
+	maxElevation?: number
+	gapRatio?: number
+	darken?: number
+	className?: string
+}
+
+// Minimal shape of the MediaPipe results we actually read (keeps TS strict happy).
+type SegmentationResults = {
+	image: CanvasImageSource
+	segmentationMask: CanvasImageSource
+}
+
+const MEDIAPIPE_CDN = 'https://cdn.jsdelivr.net/npm/@mediapipe/selfie_segmentation@0.1/'
+
+const wrapperStyle: CSSProperties = {
+	position: 'relative',
+	height: '100%',
+	width: '100%',
+}
+
+const overlayStyle: CSSProperties = {
+	position: 'absolute',
+	inset: 0,
+	height: '100%',
+	width: '100%',
+	pointerEvents: 'none',
+}
+
+const hiddenVideoStyle: CSSProperties = {
+	position: 'absolute',
+	height: 0,
+	width: 0,
+	opacity: 0,
+	pointerEvents: 'none',
+}
+
+/**
+ * Live camera where the BACKGROUND renders as the pixel grid while the PERSON
+ * stays sharp. A camera can't tell a person from the background on its own, so
+ * we run MediaPipe Selfie Segmentation to get a per-frame person mask, then
+ * stack a sharp, mask-cut person on top of the pixel-grid background. A single
+ * shared camera stream feeds both layers.
+ */
+export function LiveCam({
+	backgroundColor = '#2a1a2e',
+	monochromeColor = '#d480bb',
+	gridCols = 30,
+	gridRows = 30,
+	maxElevation = 14,
+	gapRatio = 0.12,
+	darken = 0.08,
+	className,
+}: LiveCamProps) {
+	const videoRef = useRef<HTMLVideoElement>(null)
+	const overlayRef = useRef<HTMLCanvasElement>(null)
+	const [stream, setStream] = useState<MediaStream | null>(null)
+	const [cameraError, setCameraError] = useState<string | null>(null)
+
+	useEffect(() => {
+		let cancelled = false
+		let raf = 0
+		let acquired = false
+		let busy = false
+
+		const segmenter = new SelfieSegmentation({
+			locateFile: (file) => MEDIAPIPE_CDN + file,
+		})
+		segmenter.setOptions({ modelSelection: 1, selfieMode: false })
+
+		const handleResults = (results: SegmentationResults): void => {
+			const canvas = overlayRef.current
+			if (!canvas) return
+			const ctx = canvas.getContext('2d')
+			if (!ctx) return
+
+			const dpr = window.devicePixelRatio || 1
+			const rect = canvas.getBoundingClientRect()
+			const w = Math.max(1, Math.round(rect.width * dpr))
+			const h = Math.max(1, Math.round(rect.height * dpr))
+			if (w < 2 || h < 2) return
+			if (canvas.width !== w) canvas.width = w
+			if (canvas.height !== h) canvas.height = h
+
+			ctx.save()
+			ctx.clearRect(0, 0, w, h)
+			// Mirror so the sharp person lines up with the mirrored pixel grid.
+			ctx.translate(w, 0)
+			ctx.scale(-1, 1)
+			// Draw the person mask, then keep the real camera pixels only inside it.
+			ctx.drawImage(results.segmentationMask, 0, 0, w, h)
+			ctx.globalCompositeOperation = 'source-in'
+			ctx.drawImage(results.image, 0, 0, w, h)
+			ctx.restore()
+		}
+
+		segmenter.onResults(handleResults)
+
+		const pump = async (): Promise<void> => {
+			if (cancelled) return
+			const video = videoRef.current
+			if (video && video.readyState >= 2 && !busy) {
+				busy = true
+				try {
+					await segmenter.send({ image: video })
+				} catch {
+					/* transient send failures are safe to skip */
+				}
+				busy = false
+			}
+			raf = requestAnimationFrame(pump)
+		}
+
+		acquireCamera({
+			width: { ideal: 640 },
+			height: { ideal: 480 },
+			facingMode: 'user',
+		})
+			.then(async (mediaStream) => {
+				acquired = true
+				if (cancelled) {
+					releaseCamera()
+					acquired = false
+					return
+				}
+				setCameraError(null)
+				setStream(mediaStream)
+				const video = videoRef.current
+				if (video) {
+					video.srcObject = mediaStream
+					try {
+						await video.play()
+					} catch {
+						/* autoplay may reject; pump still waits for readyState */
+					}
+				}
+				pump()
+			})
+			.catch((err: unknown) => {
+				const message =
+					err instanceof Error ? err.message : 'Camera access was blocked'
+				setCameraError(message)
+			})
+
+		return () => {
+			cancelled = true
+			cancelAnimationFrame(raf)
+			try {
+				segmenter.close()
+			} catch {
+				/* MediaPipe may already be torn down on HMR */
+			}
+			if (acquired) {
+				releaseCamera()
+				acquired = false
+			}
+		}
+	}, [])
+
+	return (
+		<div className={className} style={wrapperStyle}>
+			<video ref={videoRef} style={hiddenVideoStyle} playsInline muted />
+			<WebcamPixelGrid
+				externalStream={stream}
+				expectExternalStream
+				gridCols={gridCols}
+				gridRows={gridRows}
+				maxElevation={maxElevation}
+				colorMode="monochrome"
+				monochromeColor={monochromeColor}
+				backgroundColor={backgroundColor}
+				gapRatio={gapRatio}
+				darken={darken}
+				mirror
+			/>
+			<canvas ref={overlayRef} style={overlayStyle} />
+			{cameraError ? (
+				<div
+					style={{
+						position: 'absolute',
+						inset: 4,
+						zIndex: 5,
+						display: 'grid',
+						placeItems: 'center',
+						padding: 8,
+						background: 'rgba(15, 8, 20, 0.88)',
+						color: '#f6f1ef',
+						fontSize: 10,
+						lineHeight: 1.35,
+						textAlign: 'center',
+					}}
+				>
+					Allow camera access, then refresh.
+				</div>
+			) : null}
+		</div>
+	)
+}
+
+export default LiveCam
