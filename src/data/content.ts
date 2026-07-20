@@ -101,8 +101,7 @@ export const content: SiteContent = {
 
 	songTitle: 'golden hour',
 	songArtist: 'JVKE',
-	songLine: 'My radiant beam in the night <br>I don\u2019t need no light to see you Shine It\u2019s your golden hour',
-
+	songLine: 'For the love of my life\nShe’s got glow on her face\nA glorious look in her eyes\nMy angel of light',
 	// REPLACE: drop the song file at public/audio/golden-hour.mp3
 	songAudio: '/audio/golden-hour.mp3',
 	ageLabel: 'years of being the main character',

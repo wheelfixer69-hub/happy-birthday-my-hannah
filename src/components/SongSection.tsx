@@ -27,7 +27,14 @@ export function SongSection() {
 					</Reveal>
 
 					<Reveal className="song__lyric" delay={0.1} y={26} blur={14} duration={1.4}>
-						&ldquo;{content.songLine}&rdquo;
+					&ldquo;
+					{content.songLine.split('\n').map((line, index, lines) => (
+						<span key={index}>
+						{line}
+						{index < lines.length - 1 && <br />}
+						</span>
+					))}
+					&rdquo;
 					</Reveal>
 
 					<Reveal className="song__meta" delay={0.2}>

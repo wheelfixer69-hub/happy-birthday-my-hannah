@@ -7,7 +7,7 @@ import { fileURLToPath } from 'node:url'
 // Left as '/' for local testing.
 export default defineConfig({
 	plugins: [react()],
-	base: '/',
+	base: '/happy-birthday-my-hannah/',
 	resolve: {
 		alias: {
 			'@': fileURLToPath(new URL('./src', import.meta.url)),
