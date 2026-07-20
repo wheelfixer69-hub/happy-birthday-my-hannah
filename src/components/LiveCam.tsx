@@ -2,6 +2,7 @@ import { useEffect, useRef, useState, type CSSProperties } from 'react'
 import type { SelfieSegmentation as SelfieSegmentationInstance } from '@mediapipe/selfie_segmentation'
 import { WebcamPixelGrid } from './ui/webcam-pixel-grid'
 import { acquireCamera, releaseCamera } from '../lib/camera-stream'
+import { assetUrl } from '../lib/assets'
 
 type LiveCamProps = {
 	backgroundColor?: string
@@ -20,7 +21,9 @@ type SegmentationResults = {
 	segmentationMask: CanvasImageSource
 }
 
-const MEDIAPIPE_CDN = 'https://cdn.jsdelivr.net/npm/@mediapipe/selfie_segmentation@0.1/'
+// Keep the MediaPipe graph, models, and WASM binaries in /public/mediapipe so
+// GitHub Pages serves them from this deployment instead of a third-party CDN.
+const MEDIAPIPE_ASSETS = assetUrl('mediapipe/')
 const SEGMENTATION_FPS = 12
 
 const wrapperStyle: CSSProperties = {
@@ -180,7 +183,7 @@ export function LiveCam({
 				const { SelfieSegmentation } = await import('@mediapipe/selfie_segmentation')
 				if (cancelled) return
 				segmenter = new SelfieSegmentation({
-					locateFile: (file) => MEDIAPIPE_CDN + file,
+					locateFile: (file) => MEDIAPIPE_ASSETS + file,
 				})
 				segmenter.setOptions({ modelSelection: 1, selfieMode: false })
 				segmenter.onResults(handleResults)
