@@ -1,5 +1,6 @@
 import { type SyntheticEvent } from 'react'
 import { content } from '../data/content'
+import { assetUrl } from '../lib/assets'
 import { Reveal } from './motion/Reveal'
 import { ScallopFrame } from './accents/ScallopFrame'
 import { RibbonBow } from './accents/RibbonBow'
@@ -19,25 +20,25 @@ export function PhotoWall() {
 	return (
 		<section className="scene gallery">
 			<img
-				src="/accents/coquette/butterfly.png"
+				src={assetUrl('accents/coquette/butterfly.png')}
 				className="cq-deco cq-butterfly-gallery cq-deco--drift"
 				aria-hidden="true"
 				alt=""
 			/>
 			<img
-				src="/accents/coquette/flowers.png"
+				src={assetUrl('accents/coquette/flowers.png')}
 				className="cq-deco cq-flowers-gallery cq-deco--drift-slow"
 				aria-hidden="true"
 				alt=""
 			/>
 			<img
-				src="/accents/coquette/bow.png"
+				src={assetUrl('accents/coquette/bow.png')}
 				className="cq-deco cq-bow-gallery"
 				aria-hidden="true"
 				alt=""
 			/>
 			<img
-				src="/accents/coquette-sparkle-dust.png"
+				src={assetUrl('accents/coquette-sparkle-dust.png')}
 				className="cq-deco cq-dust-gallery"
 				aria-hidden="true"
 				alt=""
@@ -111,13 +112,13 @@ export function PhotoWall() {
 				</figure>
 
 				<img
-					src="/accents/coquette/bow.png"
+					src={assetUrl('accents/coquette/bow.png')}
 					className="pin-board__deco pin-board__deco--bow"
 					alt=""
 					aria-hidden="true"
 				/>
 				<img
-					src="/accents/coquette/butterfly.png"
+					src={assetUrl('accents/coquette/butterfly.png')}
 					className="pin-board__deco pin-board__deco--fly"
 					alt=""
 					aria-hidden="true"

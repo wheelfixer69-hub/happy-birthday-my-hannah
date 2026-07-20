@@ -7,6 +7,7 @@ import {
 } from 'react'
 import { motion } from 'framer-motion'
 import { content } from '../data/content'
+import { assetUrl } from '../lib/assets'
 import { useReducedMotion } from '../hooks/useReducedMotion'
 
 const MotionDiv = motion.div as ElementType
@@ -132,20 +133,20 @@ export function Preloader({ onComplete }: { onComplete: () => void }) {
 			)}
 			<img
 				className='preloader__flowers preloader__flowers--bl'
-				src='/accents/coquette/flowers.png'
+				src={assetUrl('accents/coquette/flowers.png')}
 				alt=''
 				onError={hideBroken}
 			/>
 			<img
 				className='preloader__flowers preloader__flowers--tr'
-				src='/accents/coquette/flowers.png'
+				src={assetUrl('accents/coquette/flowers.png')}
 				alt=''
 				onError={hideBroken}
 			/>
 			<div className='preloader__dust-layer' aria-hidden='true'>
 				<img
 					className='preloader__dust'
-					src='/accents/coquette-sparkle-dust.png'
+					src={assetUrl('accents/coquette-sparkle-dust.png')}
 					alt=''
 					onError={hideBroken}
 				/>
@@ -153,7 +154,7 @@ export function Preloader({ onComplete }: { onComplete: () => void }) {
 			<div className='preloader__card'>
 				<img
 					className='preloader__butterfly'
-					src='/accents/coquette/butterfly.png'
+					src={assetUrl('accents/coquette/butterfly.png')}
 					alt=''
 					onError={hideBroken}
 				/>
@@ -182,7 +183,7 @@ export function Preloader({ onComplete }: { onComplete: () => void }) {
 							? 'preloader__kiss preloader__kiss--on'
 							: 'preloader__kiss'
 					}
-					src='/accents/coquette/kiss.png'
+					src={assetUrl('accents/coquette/kiss.png')}
 					alt=''
 					onError={hideBroken}
 				/>

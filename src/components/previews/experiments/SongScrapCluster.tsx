@@ -1,5 +1,6 @@
 import { type ReactElement, type SyntheticEvent } from 'react'
 import { content } from '../../../data/content'
+import { assetUrl } from '../../../lib/assets'
 import { RibbonBow } from '../../accents/RibbonBow'
 
 const hideBroken = (event: SyntheticEvent<HTMLImageElement>): void => {
@@ -34,12 +35,12 @@ export function SongScrapCluster(): ReactElement {
 					</figure>
 					<img
 						className="pin-song__vinyl"
-						src="/photos/vinyl-roses.png"
+						src={assetUrl('photos/vinyl-roses.png')}
 						alt=""
 						onError={hideBroken}
 					/>
 					<img
-						src="/accents/coquette-charm.png"
+						src={assetUrl('accents/coquette-charm.png')}
 						className="pin-song__charm"
 						alt=""
 						aria-hidden="true"

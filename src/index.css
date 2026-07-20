@@ -86,7 +86,7 @@ img {
 	inset: 0;
 	z-index: 0;
 	pointer-events: none;
-	background-image: url('/layers/layer-1-bg.jpg');
+	background-image: url('../public/layers/layer-1-bg.jpg');
 	background-size: cover;
 	background-position: center;
 }
@@ -1234,7 +1234,7 @@ img {
 	width: min(48vw, 520px);
 	height: min(48vw, 520px);
 	opacity: 0.52;
-	background-image: url('/accents/accent-petals.jpg');
+	background-image: url('../public/accents/accent-petals.jpg');
 	background-position: bottom left;
 	-webkit-mask-image: radial-gradient(closest-side at 24% 76%, #000 48%, transparent 80%);
 	mask-image: radial-gradient(closest-side at 24% 76%, #000 48%, transparent 80%);
@@ -2961,7 +2961,7 @@ body::after {
 .chapter::before {
 	width: 2em;
 	height: 1.1em;
-	background: url('/accents/coquette/bow.png') center / contain no-repeat;
+	background: url('../public/accents/coquette/bow.png') center / contain no-repeat;
 	opacity: 1;
 	mix-blend-mode: screen;
 }

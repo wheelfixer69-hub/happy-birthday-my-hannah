@@ -1,5 +1,6 @@
 import { type ReactElement, type SyntheticEvent } from 'react'
 import { content } from '../../../data/content'
+import { assetUrl } from '../../../lib/assets'
 import { RibbonBow } from '../../accents/RibbonBow'
 import { ScallopFrame } from '../../accents/ScallopFrame'
 
@@ -96,13 +97,13 @@ export function DenserPhotoWall(): ReactElement {
 				</figure>
 
 				<img
-					src="/accents/coquette/bow.png"
+					src={assetUrl('accents/coquette/bow.png')}
 					className="pin-board__deco pin-board__deco--bow"
 					alt=""
 					aria-hidden="true"
 				/>
 				<img
-					src="/accents/coquette/butterfly.png"
+					src={assetUrl('accents/coquette/butterfly.png')}
 					className="pin-board__deco pin-board__deco--fly"
 					alt=""
 					aria-hidden="true"

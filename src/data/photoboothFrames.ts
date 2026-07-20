@@ -14,7 +14,7 @@ export const PHOTOBOOTH_FRAMES: Record<string, PhotoboothFrame> = {
 		label: 'Coquette',
 		w: 736,
 		h: 1308,
-		src: '/accents/photobooth/coquette.png',
+		src: assetUrl('accents/photobooth/coquette.png'),
 		slots: [
 			[0.0774, 0.0528, 0.3614, 0.2064],
 			[0.0747, 0.3326, 0.3668, 0.2087],
@@ -25,7 +25,7 @@ export const PHOTOBOOTH_FRAMES: Record<string, PhotoboothFrame> = {
 		label: 'Sakura · SF',
 		w: 735,
 		h: 1095,
-		src: '/accents/photobooth/sakura.png',
+		src: assetUrl('accents/photobooth/sakura.png'),
 		slots: [
 			[0.023, 0.085, 0.452, 0.4],
 			[0.518, 0.085, 0.462, 0.4],
@@ -51,3 +51,4 @@ export const PHOTOBOOTH_FILTER_KEYS = [
 	{ id: 'film', label: 'film' },
 	{ id: 'bw', label: 'b&w' },
 ] as const
+import { assetUrl } from '../lib/assets'

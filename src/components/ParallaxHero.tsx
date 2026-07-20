@@ -6,6 +6,7 @@ import { ScrollTrigger } from 'gsap/ScrollTrigger'
 import { useParallax } from '../hooks/useParallax'
 import { useReducedMotion } from '../hooks/useReducedMotion'
 import { content } from '../data/content'
+import { assetUrl } from '../lib/assets'
 
 gsap.registerPlugin(ScrollTrigger)
 
@@ -163,7 +164,7 @@ export function ParallaxHero() {
 				</div>
 			</div>
 				<div ref={cardRef} className="hz__photo-card" aria-hidden="true">
-					<img src="/photos/hero-hannah.png" alt="" />
+					<img src={assetUrl('photos/hero-hannah.png')} alt="" />
 					<p ref={captionRef} className="hz__photo-caption">
 						{CARD_CAPTION}
 					</p>
@@ -174,31 +175,31 @@ export function ParallaxHero() {
 						<div
 							ref={bloomLeft}
 							className="hero__bloom hero__bloom--left"
-							style={bloom('/layers/layer-2-bloom.png')}
+							style={bloom(assetUrl('layers/layer-2-bloom.png'))}
 						/>
 						<div
 							ref={bloomRight}
 							className="hero__bloom hero__bloom--right"
-							style={bloom('/layers/layer-2-bloom.png')}
+							style={bloom(assetUrl('layers/layer-2-bloom.png'))}
 						/>
 						<div className="hero__vignette" />
 						<img
-							src="/accents/coquette/butterfly.png"
+							src={assetUrl('accents/coquette/butterfly.png')}
 							className="cq-deco cq-butterfly-hero cq-deco--drift"
 							alt=""
 						/>
 						<img
-							src="/accents/coquette/flowers.png"
+							src={assetUrl('accents/coquette/flowers.png')}
 							className="cq-deco cq-flowers-hero cq-deco--drift-slow"
 							alt=""
 						/>
 						<img
-							src="/accents/coquette-sparkle-dust.png"
+							src={assetUrl('accents/coquette-sparkle-dust.png')}
 							className="cq-deco cq-dust-hero"
 							alt=""
 						/>
 						<img
-							src="/accents/coquette/bow.png"
+							src={assetUrl('accents/coquette/bow.png')}
 							className="cq-deco cq-bow-hero"
 							alt=""
 						/>

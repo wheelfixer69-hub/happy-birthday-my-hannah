@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import { AnimatePresence, motion, type Transition, type TargetAndTransition } from 'framer-motion'
 import type { ElementType } from 'react'
 import { content } from '../data/content'
+import { assetUrl } from '../lib/assets'
 import { useReducedMotion } from '../hooks/useReducedMotion'
 import { Photobooth } from './Photobooth'
 import { Reveal } from './motion/Reveal'
@@ -99,9 +100,9 @@ export function Closing() {
 
 	return (
 		<section className="scene closing">
-			<img src="/accents/coquette-moon.png" className="cq-deco cq-moon-closing" aria-hidden="true" alt="" />
+			<img src={assetUrl('accents/coquette-moon.png')} className="cq-deco cq-moon-closing" aria-hidden="true" alt="" />
 			<img
-				src="/accents/coquette/bow.png"
+				src={assetUrl('accents/coquette/bow.png')}
 				className="closing__bow-tuck"
 				aria-hidden="true"
 				alt=""

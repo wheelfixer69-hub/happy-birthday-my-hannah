@@ -1,5 +1,6 @@
 import { type ReactElement } from 'react'
 import { content } from '../../../data/content'
+import { assetUrl } from '../../../lib/assets'
 import { RibbonBow } from '../../accents/RibbonBow'
 
 /**
@@ -13,13 +14,13 @@ export function ClosingTuck(): ReactElement {
 			</p>
 			<div className="pin-closing">
 				<img
-					src="/accents/coquette-moon.png"
+					src={assetUrl('accents/coquette-moon.png')}
 					className="pin-closing__moon"
 					alt=""
 					aria-hidden="true"
 				/>
 				<img
-					src="/accents/coquette/bow.png"
+					src={assetUrl('accents/coquette/bow.png')}
 					className="pin-closing__bow"
 					alt=""
 					aria-hidden="true"

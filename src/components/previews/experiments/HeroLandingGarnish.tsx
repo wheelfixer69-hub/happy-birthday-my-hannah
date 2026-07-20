@@ -1,5 +1,6 @@
 import { type ReactElement, type SyntheticEvent } from 'react'
 import { content } from '../../../data/content'
+import { assetUrl } from '../../../lib/assets'
 import { RibbonBow } from '../../accents/RibbonBow'
 
 const hideBroken = (event: SyntheticEvent<HTMLImageElement>): void => {
@@ -27,7 +28,7 @@ export function HeroLandingGarnish(): ReactElement {
 					<img src={content.polaroids[18]?.src} alt="" onError={hideBroken} />
 				</figure>
 				<img
-					src="/accents/coquette/butterfly.png"
+					src={assetUrl('accents/coquette/butterfly.png')}
 					className="pin-hero__fly"
 					alt=""
 					aria-hidden="true"
@@ -35,7 +36,7 @@ export function HeroLandingGarnish(): ReactElement {
 
 				<div className="pin-hero__card">
 					<img
-						src="/photos/hero-hannah.png"
+						src={assetUrl('photos/hero-hannah.png')}
 						alt=""
 						onError={hideBroken}
 					/>

@@ -1,5 +1,6 @@
 import { type ReactElement, type SyntheticEvent } from 'react'
 import { content } from '../../../data/content'
+import { assetUrl } from '../../../lib/assets'
 import { RibbonBow } from '../../accents/RibbonBow'
 
 const hideBroken = (event: SyntheticEvent<HTMLImageElement>): void => {
@@ -25,13 +26,13 @@ export function LetterScraps(): ReactElement {
 					<img src={content.polaroids[12]?.src} alt="" onError={hideBroken} />
 				</figure>
 				<img
-					src="/accents/coquette/kiss.png"
+					src={assetUrl('accents/coquette/kiss.png')}
 					className="pin-letter__kiss"
 					alt=""
 					aria-hidden="true"
 				/>
 				<img
-					src="/accents/coquette-garland.png"
+					src={assetUrl('accents/coquette-garland.png')}
 					className="pin-letter__garland"
 					alt=""
 					aria-hidden="true"

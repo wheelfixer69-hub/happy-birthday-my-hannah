@@ -6,6 +6,7 @@ import {
 	type MotionValue,
 } from 'framer-motion'
 import { content, type PhotoContent } from '../data/content'
+import { assetUrl } from '../lib/assets'
 import { useReducedMotion } from '../hooks/useReducedMotion'
 
 const MotionDiv = motion.div as ElementType
@@ -131,19 +132,19 @@ export function HeartCollage() {
 			<section className="heartc heartc--static" ref={ref}>
 				<div className="heartc__sticky">
 					<img
-						src="/accents/coquette/butterfly.png"
+						src={assetUrl('accents/coquette/butterfly.png')}
 						className="cq-deco cq-butterfly-heartc"
 						aria-hidden="true"
 						alt=""
 					/>
 					<img
-						src="/accents/coquette/flowers.png"
+						src={assetUrl('accents/coquette/flowers.png')}
 						className="cq-deco cq-flowers-heartc"
 						aria-hidden="true"
 						alt=""
 					/>
 					<img
-						src="/accents/coquette-sparkle-dust.png"
+						src={assetUrl('accents/coquette-sparkle-dust.png')}
 						className="cq-deco cq-dust-heartc"
 						aria-hidden="true"
 						alt=""
@@ -186,19 +187,19 @@ export function HeartCollage() {
 		<section className="heartc" ref={ref}>
 			<div className="heartc__sticky">
 				<img
-					src="/accents/coquette/butterfly.png"
+					src={assetUrl('accents/coquette/butterfly.png')}
 					className="cq-deco cq-butterfly-heartc"
 					aria-hidden="true"
 					alt=""
 				/>
 				<img
-					src="/accents/coquette/flowers.png"
+					src={assetUrl('accents/coquette/flowers.png')}
 					className="cq-deco cq-flowers-heartc"
 					aria-hidden="true"
 					alt=""
 				/>
 				<img
-					src="/accents/coquette-sparkle-dust.png"
+					src={assetUrl('accents/coquette-sparkle-dust.png')}
 					className="cq-deco cq-dust-heartc"
 					aria-hidden="true"
 					alt=""

@@ -11,6 +11,7 @@ import {
 	type MotionValue,
 } from 'framer-motion'
 import { content } from '../data/content'
+import { assetUrl } from '../lib/assets'
 import { LiveCam } from './LiveCam'
 import { useReducedMotion } from '../hooks/useReducedMotion'
 
@@ -91,25 +92,25 @@ export function Letter() {
 	const decos = (
 		<>
 			<img
-				src="/accents/coquette/butterfly.png"
+				src={assetUrl('accents/coquette/butterfly.png')}
 				className="cq-deco cq-butterfly-letter cq-deco--drift"
 				aria-hidden="true"
 				alt=""
 			/>
 			<img
-				src="/accents/coquette/flowers.png"
+				src={assetUrl('accents/coquette/flowers.png')}
 				className="cq-deco cq-flowers-letter cq-deco--drift-slow"
 				aria-hidden="true"
 				alt=""
 			/>
 			<img
-				src="/accents/coquette-sparkle-dust.png"
+				src={assetUrl('accents/coquette-sparkle-dust.png')}
 				className="cq-deco cq-dust-letter"
 				aria-hidden="true"
 				alt=""
 			/>
 			<img
-				src="/accents/coquette-garland.png"
+				src={assetUrl('accents/coquette-garland.png')}
 				className="cq-deco cq-garland-letter"
 				aria-hidden="true"
 				alt=""
@@ -142,7 +143,7 @@ export function Letter() {
 		<div className="letter__portrait">
 			<div className="letter__portrait-stage">
 				<img
-					src="/accents/happy.png"
+					src={assetUrl('accents/happy.png')}
 					className="letter__balloon letter__balloon--happy"
 					alt=""
 					aria-hidden="true"
@@ -161,14 +162,14 @@ export function Letter() {
 						/>
 					</div>
 					<img
-						src="/accents/coquette-cam-frame-v2.png"
+						src={assetUrl('accents/coquette-cam-frame-v2.png')}
 						className="letter__cam-frame"
 						alt=""
 						aria-hidden="true"
 					/>
 				</div>
 				<img
-					src="/accents/birthday.png"
+					src={assetUrl('accents/birthday.png')}
 					className="letter__balloon letter__balloon--birthday"
 					alt=""
 					aria-hidden="true"
@@ -201,7 +202,7 @@ export function Letter() {
 								<p className="letter__signoff">{content.letterSignoff}</p>
 							) : null}
 							<img
-								src="/accents/coquette/kiss.png"
+								src={assetUrl('accents/coquette/kiss.png')}
 								className="letter__kiss"
 								aria-hidden="true"
 								alt=""
@@ -256,7 +257,7 @@ export function Letter() {
 								aria-hidden="true"
 							/>
 							<img
-								src="/accents/coquette/kiss.png"
+							src={assetUrl('accents/coquette/kiss.png')}
 								className="letter__kiss"
 								aria-hidden="true"
 								alt=""

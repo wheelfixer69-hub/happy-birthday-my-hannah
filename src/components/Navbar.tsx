@@ -1,5 +1,6 @@
 import { useEffect, useState, type ReactNode } from 'react'
 import { content } from '../data/content'
+import { assetUrl } from '../lib/assets'
 
 type NavLink = { label: string; target: string; icon: ReactNode }
 
@@ -160,7 +161,7 @@ export function Navbar() {
 						aria-label="Back to top"
 						onClick={() => scrollToTarget('.hero')}
 					>
-						<img className="navbar__logo-mark" src="/favicon.svg" alt="" />
+						<img className="navbar__logo-mark" src={assetUrl('favicon.svg')} alt="" />
 					</button>
 					<button
 						type="button"

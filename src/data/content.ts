@@ -3,8 +3,10 @@
 // to personalize the page. Each field is documented below.
 // =============================================================
 
+const base = import.meta.env.BASE_URL
+
 export interface PhotoContent {
-	/** Path to the image inside /public, e.g. '/photos/photo-1.jpg' */
+	/** Path to the image inside /public, e.g. `${base}photos/photo-1.png`. */
 	src: string
 	/** Caption shown beneath the photo */
 	caption: string
@@ -72,8 +74,6 @@ const polaroidCaptions = [
 	'my birthday girl 😚',
 ]
 
-const base = import.meta.env.BASE_URL
-
 export const content: SiteContent = {
 	name: 'HANNAH',
 	fullName: 'Hannah Condada',
@@ -108,9 +108,9 @@ export const content: SiteContent = {
 	songAudio: `${base}audio/golden-hour.mp3`,
 	ageLabel: 'years of being the main character',
 
-	// REPLACE: drop photo-1.jpg ... photo-4.jpg into /public/photos
+	// REPLACE: drop photo-1.png ... photo-4.jpg into /public/photos
 		photos: [
-			{ src: `${base}photos/photo-1.jpg`, caption: 'one of a kind' }, // ⚠️ convert this from .heic to .jpg first!
+			{ src: `${base}photos/photo-1.png`, caption: 'one of a kind' }, // ⚠️ convert this from .heic to .jpg first!
 			{ src: `${base}photos/photo-2.jpeg`, caption: 'my hannah' },
 			{ src: `${base}photos/photo-3.jpg`, caption: 'a wanderer, an explorer, an artist' },
 			{ src: `${base}photos/photo-4.jpeg`, caption: 'my baobei :3' },

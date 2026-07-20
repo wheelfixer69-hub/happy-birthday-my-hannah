@@ -18,6 +18,7 @@ import {
 	type MotionValue,
 } from 'framer-motion'
 import { content } from '../data/content'
+import { assetUrl } from '../lib/assets'
 import { Reveal } from './motion/Reveal'
 import { useReducedMotion } from '../hooks/useReducedMotion'
 
@@ -162,7 +163,7 @@ export function AgeCounter(): ReactElement {
 		<section className="scene age" ref={ref}>
 			<MotionDiv className="age__zoom" style={reduced ? undefined : zoomStyle}>
 			<img
-				src="/accents/coquette-sparkle-dust.png"
+				src={assetUrl('accents/coquette-sparkle-dust.png')}
 				className="cq-deco cq-dust-age"
 				aria-hidden="true"
 				alt=""

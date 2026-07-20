@@ -1,5 +1,6 @@
 import { type SyntheticEvent } from 'react'
 import { content } from '../data/content'
+import { assetUrl } from '../lib/assets'
 import { Reveal } from './motion/Reveal'
 import { RibbonBow } from './accents/RibbonBow'
 
@@ -15,7 +16,7 @@ export function SongSection() {
 	return (
 		<section className="scene song">
 			<img
-				src="/accents/coquette-charm.png"
+				src={assetUrl('accents/coquette-charm.png')}
 				className="cq-deco cq-charm-song"
 				aria-hidden="true"
 				alt=""
@@ -76,7 +77,7 @@ export function SongSection() {
 							<span className="vinyl-dream__halo" aria-hidden="true" />
 							<img
 								className="vinyl-dream__art"
-								src="/photos/vinyl-roses.png"
+								src={assetUrl('photos/vinyl-roses.png')}
 								alt=""
 								loading="lazy"
 							/>
