@@ -382,6 +382,22 @@ img {
 	height: 100%;
 }
 
+.livecam__fallback {
+	position: absolute;
+	left: 50%;
+	bottom: 4px;
+	z-index: 3;
+	transform: translateX(-50%);
+	padding: 1px 4px;
+	border-radius: 999px;
+	background: rgba(31, 16, 38, 0.62);
+	color: rgba(255, 255, 255, 0.85);
+	font: 600 7px/1.25 var(--font-body);
+	letter-spacing: 0.04em;
+	white-space: nowrap;
+	pointer-events: none;
+}
+
 .letter__portrait-caption {
 	font-family: var(--font-display);
 	font-style: italic;

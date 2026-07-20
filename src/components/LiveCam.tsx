@@ -67,6 +67,7 @@ export function LiveCam({
 	const overlayRef = useRef<HTMLCanvasElement>(null)
 	const [stream, setStream] = useState<MediaStream | null>(null)
 	const [cameraError, setCameraError] = useState<string | null>(null)
+	const [segmentationUnavailable, setSegmentationUnavailable] = useState(false)
 	const [isNearViewport, setIsNearViewport] = useState(false)
 
 	// Keep the camera, canvas work, and MediaPipe download out of the initial
@@ -144,16 +145,6 @@ export function LiveCam({
 
 		const start = async (): Promise<void> => {
 			try {
-				// Keep MediaPipe out of the initial JavaScript bundle. It is only useful
-				// once the Letter scene is nearby and needs the camera effect.
-				const { SelfieSegmentation } = await import('@mediapipe/selfie_segmentation')
-				if (cancelled) return
-				segmenter = new SelfieSegmentation({
-					locateFile: (file) => MEDIAPIPE_CDN + file,
-				})
-				segmenter.setOptions({ modelSelection: 1, selfieMode: false })
-				segmenter.onResults(handleResults)
-
 				const mediaStream = await acquireCamera({
 					width: { ideal: 640 },
 					height: { ideal: 480 },
@@ -176,11 +167,31 @@ export function LiveCam({
 						/* autoplay may reject; pump still waits for readyState */
 					}
 				}
-				pump()
 			} catch (err: unknown) {
 				const message =
 					err instanceof Error ? err.message : 'Camera access was blocked'
 				setCameraError(message)
+				return
+			}
+
+			try {
+				// MediaPipe fetches model files from a third-party CDN. The live pixel
+				// camera must remain usable if that optional enhancement is unavailable.
+				const { SelfieSegmentation } = await import('@mediapipe/selfie_segmentation')
+				if (cancelled) return
+				segmenter = new SelfieSegmentation({
+					locateFile: (file) => MEDIAPIPE_CDN + file,
+				})
+				segmenter.setOptions({ modelSelection: 1, selfieMode: false })
+				segmenter.onResults(handleResults)
+				setSegmentationUnavailable(false)
+				pump()
+			} catch {
+				// The canvas grid is already rendering the live stream. Only the sharp
+				// person cutout is skipped when the external segmentation model fails.
+				if (!cancelled) {
+					setSegmentationUnavailable(true)
+				}
 			}
 		}
 		void start()
@@ -219,6 +230,11 @@ export function LiveCam({
 				mirror
 			/>
 			<canvas ref={overlayRef} style={overlayStyle} />
+			{segmentationUnavailable ? (
+				<span className="livecam__fallback" aria-live="polite">
+					Live camera
+				</span>
+			) : null}
 			{cameraError ? (
 				<div
 					style={{
@@ -235,7 +251,7 @@ export function LiveCam({
 						textAlign: 'center',
 					}}
 				>
-					Allow camera access, then refresh.
+					Camera unavailable. Allow camera access, then refresh.
 				</div>
 			) : null}
 		</div>
