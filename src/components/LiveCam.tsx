@@ -235,7 +235,7 @@ export function LiveCam({
 			<canvas ref={overlayRef} style={overlayStyle} />
 			{segmentationUnavailable ? (
 				<span className="livecam__fallback" aria-live="polite">
-					Live camera
+					
 				</span>
 			) : null}
 			{cameraError ? (
