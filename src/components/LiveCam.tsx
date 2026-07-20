@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState, type CSSProperties } from 'react'
-import { SelfieSegmentation } from '@mediapipe/selfie_segmentation'
+import type { SelfieSegmentation as SelfieSegmentationInstance } from '@mediapipe/selfie_segmentation'
 import { WebcamPixelGrid } from './ui/webcam-pixel-grid'
 import { acquireCamera, releaseCamera } from '../lib/camera-stream'
 
@@ -21,6 +21,7 @@ type SegmentationResults = {
 }
 
 const MEDIAPIPE_CDN = 'https://cdn.jsdelivr.net/npm/@mediapipe/selfie_segmentation@0.1/'
+const SEGMENTATION_FPS = 12
 
 const wrapperStyle: CSSProperties = {
 	position: 'relative',
@@ -61,21 +62,34 @@ export function LiveCam({
 	darken = 0.08,
 	className,
 }: LiveCamProps) {
+	const rootRef = useRef<HTMLDivElement>(null)
 	const videoRef = useRef<HTMLVideoElement>(null)
 	const overlayRef = useRef<HTMLCanvasElement>(null)
 	const [stream, setStream] = useState<MediaStream | null>(null)
 	const [cameraError, setCameraError] = useState<string | null>(null)
+	const [isNearViewport, setIsNearViewport] = useState(false)
+
+	// Keep the camera, canvas work, and MediaPipe download out of the initial
+	// page load. The effect starts shortly before the Letter scrolls into view.
+	useEffect(() => {
+		const root = rootRef.current
+		if (!root) return
+		const observer = new IntersectionObserver(
+			([entry]) => setIsNearViewport(entry.isIntersecting),
+			{ rootMargin: '240px 0px' },
+		)
+		observer.observe(root)
+		return () => observer.disconnect()
+	}, [])
 
 	useEffect(() => {
+		if (!isNearViewport) return
 		let cancelled = false
 		let raf = 0
 		let acquired = false
 		let busy = false
-
-		const segmenter = new SelfieSegmentation({
-			locateFile: (file) => MEDIAPIPE_CDN + file,
-		})
-		segmenter.setOptions({ modelSelection: 1, selfieMode: false })
+		let lastFrame = 0
+		let segmenter: SelfieSegmentationInstance | null = null
 
 		const handleResults = (results: SegmentationResults): void => {
 			const canvas = overlayRef.current
@@ -83,13 +97,15 @@ export function LiveCam({
 			const ctx = canvas.getContext('2d')
 			if (!ctx) return
 
-			const dpr = window.devicePixelRatio || 1
+			const dpr = Math.min(window.devicePixelRatio || 1, 1.5)
 			const rect = canvas.getBoundingClientRect()
 			const w = Math.max(1, Math.round(rect.width * dpr))
 			const h = Math.max(1, Math.round(rect.height * dpr))
 			if (w < 2 || h < 2) return
-			if (canvas.width !== w) canvas.width = w
-			if (canvas.height !== h) canvas.height = h
+			if (canvas.width !== w || canvas.height !== h) {
+				canvas.width = w
+				canvas.height = h
+			}
 
 			ctx.save()
 			ctx.clearRect(0, 0, w, h)
@@ -103,15 +119,21 @@ export function LiveCam({
 			ctx.restore()
 		}
 
-		segmenter.onResults(handleResults)
-
 		const pump = async (): Promise<void> => {
 			if (cancelled) return
+			const now = performance.now()
 			const video = videoRef.current
-			if (video && video.readyState >= 2 && !busy) {
+			if (
+				document.visibilityState === 'visible' &&
+				video &&
+				video.readyState >= 2 &&
+				!busy &&
+				now - lastFrame >= 1000 / SEGMENTATION_FPS
+			) {
 				busy = true
+				lastFrame = now
 				try {
-					await segmenter.send({ image: video })
+					await segmenter?.send({ image: video })
 				} catch {
 					/* transient send failures are safe to skip */
 				}
@@ -120,12 +142,23 @@ export function LiveCam({
 			raf = requestAnimationFrame(pump)
 		}
 
-		acquireCamera({
-			width: { ideal: 640 },
-			height: { ideal: 480 },
-			facingMode: 'user',
-		})
-			.then(async (mediaStream) => {
+		const start = async (): Promise<void> => {
+			try {
+				// Keep MediaPipe out of the initial JavaScript bundle. It is only useful
+				// once the Letter scene is nearby and needs the camera effect.
+				const { SelfieSegmentation } = await import('@mediapipe/selfie_segmentation')
+				if (cancelled) return
+				segmenter = new SelfieSegmentation({
+					locateFile: (file) => MEDIAPIPE_CDN + file,
+				})
+				segmenter.setOptions({ modelSelection: 1, selfieMode: false })
+				segmenter.onResults(handleResults)
+
+				const mediaStream = await acquireCamera({
+					width: { ideal: 640 },
+					height: { ideal: 480 },
+					facingMode: 'user',
+				})
 				acquired = true
 				if (cancelled) {
 					releaseCamera()
@@ -144,18 +177,19 @@ export function LiveCam({
 					}
 				}
 				pump()
-			})
-			.catch((err: unknown) => {
+			} catch (err: unknown) {
 				const message =
 					err instanceof Error ? err.message : 'Camera access was blocked'
 				setCameraError(message)
-			})
+			}
+		}
+		void start()
 
 		return () => {
 			cancelled = true
 			cancelAnimationFrame(raf)
 			try {
-				segmenter.close()
+				segmenter?.close()
 			} catch {
 				/* MediaPipe may already be torn down on HMR */
 			}
@@ -164,14 +198,16 @@ export function LiveCam({
 				acquired = false
 			}
 		}
-	}, [])
+	}, [isNearViewport])
 
 	return (
-		<div className={className} style={wrapperStyle}>
+		<div ref={rootRef} className={className} style={wrapperStyle}>
 			<video ref={videoRef} style={hiddenVideoStyle} playsInline muted />
 			<WebcamPixelGrid
 				externalStream={stream}
 				expectExternalStream
+				active={isNearViewport}
+				maxFps={24}
 				gridCols={gridCols}
 				gridRows={gridRows}
 				maxElevation={maxElevation}

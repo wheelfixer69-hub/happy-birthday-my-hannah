@@ -6,7 +6,6 @@ import {
 } from 'react'
 import {
 	motion,
-	useMotionValueEvent,
 	useScroll,
 	useTransform,
 	type MotionValue,
@@ -82,20 +81,9 @@ export function Letter() {
 	const reduced = useReducedMotion()
 	const ref = useRef<HTMLElement>(null)
 	const beatCount = content.letter.length + 1
-	console.log('[Letter content]', {
-		letter: content.letter,
-		name: content.name,
-		letterSignoff: content.letterSignoff,
-		polaroidsCount: content.polaroids?.length,
-		beatCount,
-	})
-
 	const { scrollYProgress } = useScroll({
 		target: ref,
 		offset: ['start start', 'end end'],
-	})
-	useMotionValueEvent(scrollYProgress, 'change', (value) => {
-		console.log('[Letter scrollYProgress]', value)
 	})
 	const progressStyle = { scaleY: scrollYProgress }
 	const sectionStyle = { height: String(beatCount * VH_PER_BEAT + 100) + 'vh' }

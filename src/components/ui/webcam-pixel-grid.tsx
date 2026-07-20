@@ -32,6 +32,10 @@ type WebcamPixelGridProps = {
 	expectExternalStream?: boolean
 	onWebcamError?: (error: Error) => void
 	onWebcamReady?: () => void
+	/** Pause rendering while the camera artwork is outside its nearby viewport. */
+	active?: boolean
+	/** Upper bound for canvas repaint work. */
+	maxFps?: number
 }
 
 type PixelData = {
@@ -144,6 +148,8 @@ export const WebcamPixelGrid: React.FC<WebcamPixelGridProps> = ({
 	expectExternalStream = false,
 	onWebcamError,
 	onWebcamReady,
+	active = true,
+	maxFps = 30,
 }) => {
 	const videoRef = useRef<HTMLVideoElement>(null)
 	const processingCanvasRef = useRef<HTMLCanvasElement>(null)
@@ -153,6 +159,7 @@ export const WebcamPixelGrid: React.FC<WebcamPixelGridProps> = ({
 	const animationRef = useRef<number>(0)
 	const streamRef = useRef<MediaStream | null>(null)
 	const ownsStreamRef = useRef(false)
+	const lastRenderRef = useRef(0)
 	const [isReady, setIsReady] = useState(false)
 	const [error, setError] = useState<string | null>(null)
 	const [showErrorPopup, setShowErrorPopup] = useState(true)
@@ -255,6 +262,18 @@ export const WebcamPixelGrid: React.FC<WebcamPixelGridProps> = ({
 	}, [externalStream, expectExternalStream, requestCameraAccess, onWebcamReady])
 
 	const render = useCallback(() => {
+		if (!active || document.visibilityState !== 'visible') {
+			animationRef.current = requestAnimationFrame(render)
+			return
+		}
+
+		const now = performance.now()
+		if (now - lastRenderRef.current < 1000 / maxFps) {
+			animationRef.current = requestAnimationFrame(render)
+			return
+		}
+		lastRenderRef.current = now
+
 		const video = videoRef.current
 		const processingCanvas = processingCanvasRef.current
 		const displayCanvas = displayCanvasRef.current
@@ -279,8 +298,10 @@ export const WebcamPixelGrid: React.FC<WebcamPixelGridProps> = ({
 			return
 		}
 
-		processingCanvas.width = gridCols
-		processingCanvas.height = gridRows
+		if (processingCanvas.width !== gridCols || processingCanvas.height !== gridRows) {
+			processingCanvas.width = gridCols
+			processingCanvas.height = gridRows
+		}
 
 		procCtx.save()
 		if (mirror) {
@@ -353,7 +374,7 @@ export const WebcamPixelGrid: React.FC<WebcamPixelGridProps> = ({
 
 		previousFrameRef.current = new Uint8ClampedArray(currentData)
 
-		const dpr = window.devicePixelRatio || 1
+		const dpr = Math.min(window.devicePixelRatio || 1, 1.5)
 		const displayWidth = displayCanvas.clientWidth
 		const displayHeight = displayCanvas.clientHeight
 
@@ -362,8 +383,12 @@ export const WebcamPixelGrid: React.FC<WebcamPixelGridProps> = ({
 			return
 		}
 
-		displayCanvas.width = displayWidth * dpr
-		displayCanvas.height = displayHeight * dpr
+		const canvasWidth = Math.round(displayWidth * dpr)
+		const canvasHeight = Math.round(displayHeight * dpr)
+		if (displayCanvas.width !== canvasWidth || displayCanvas.height !== canvasHeight) {
+			displayCanvas.width = canvasWidth
+			displayCanvas.height = canvasHeight
+		}
 		dispCtx.setTransform(dpr, 0, 0, dpr, 0, 0)
 
 		dispCtx.fillStyle = backgroundColor
@@ -464,6 +489,8 @@ export const WebcamPixelGrid: React.FC<WebcamPixelGridProps> = ({
 		darken,
 		borderRGB,
 		borderOpacity,
+		active,
+		maxFps,
 	])
 
 	useEffect(() => {

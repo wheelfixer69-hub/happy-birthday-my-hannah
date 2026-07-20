@@ -29,7 +29,7 @@ export interface SiteContent {
 	songTitle: string
 	songArtist: string
 	songLine: string
-	spotifyEmbed: string
+	songAudio: string
 
 	/** Label under the animated age number. */
 	ageLabel: string
@@ -99,15 +99,12 @@ export const content: SiteContent = {
 	],
 	letterSignoff: 'Here\u2019s to you, my birthday girl. 🥂 Happiest Birthdayyyy to youuu, my Hannah. 😚',
 
-	songTitle: 'Chest Pain (I Love)',
-	songArtist: 'Malcolm Todd',
-	songLine:
-		'Loving you is the good kind of ache — the one I would choose again every single day.',
+	songTitle: 'golden hour',
+	songArtist: 'JVKE',
+	songLine: 'My radiant beam in the night <br>I don\u2019t need no light to see you Shine It\u2019s your golden hour',
 
-	// REPLACE: paste a Spotify embed URL to make the player appear, e.g.
-	// 'https://open.spotify.com/embed/track/XXXXXXXXXXXXXXXXXXXXXX'
-	spotifyEmbed: '',
-
+	// REPLACE: drop the song file at public/audio/golden-hour.mp3
+	songAudio: '/audio/golden-hour.mp3',
 	ageLabel: 'years of being the main character',
 
 	// REPLACE: drop photo-1.jpg ... photo-4.jpg into /public/photos

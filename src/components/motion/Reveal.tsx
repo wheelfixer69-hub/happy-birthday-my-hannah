@@ -1,6 +1,12 @@
-import { motion, type Transition, type TargetAndTransition } from 'framer-motion'
+import { motion, type Transition } from 'framer-motion'
 import type { ReactNode } from 'react'
 import { useReducedMotion } from '../../hooks/useReducedMotion'
+
+type RevealTarget = {
+	opacity: number
+	y: number
+	filter?: string
+}
 
 const EASE: [number, number, number, number] = [0.22, 1, 0.36, 1]
 
@@ -37,11 +43,11 @@ export function Reveal({
 
 	// Omit `filter` entirely when blur is 0. Even `filter: blur(0px)` on an
 	// ancestor blanks webcam / WebGL canvases in Chromium.
-	const from: TargetAndTransition =
+	const from: RevealTarget =
 		blur > 0
 			? { opacity: 0, y, filter: 'blur(' + String(blur) + 'px)' }
 			: { opacity: 0, y }
-	const to: TargetAndTransition =
+	const to: RevealTarget =
 		blur > 0
 			? { opacity: 1, y: 0, filter: 'blur(0px)' }
 			: { opacity: 1, y: 0 }

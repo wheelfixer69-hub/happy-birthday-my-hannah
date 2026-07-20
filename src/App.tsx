@@ -1,4 +1,6 @@
-import { type ReactElement } from 'react'
+import { useState, type ReactElement } from 'react'
+import { AnimatePresence } from 'framer-motion'
+import { Preloader } from './components/Preloader'
 import { SmoothScrollProvider } from './providers/SmoothScrollProvider'
 import { ColorStory } from './components/ColorStory'
 import { MagicGarden } from './components/MagicGarden'
@@ -13,21 +15,20 @@ import { ThreeDSlider } from './components/ThreeDSlider'
 import { AgeCounter } from './components/AgeCounter'
 import { Closing } from './components/Closing'
 import { PaperWash, SparkleTrail } from './components/accents'
-import { PREVIEWS } from './components/previews'
+
+
+
 
 export default function App(): ReactElement {
-	const previewKey =
-		typeof window !== 'undefined'
-			? new URLSearchParams(window.location.search).get('preview')
-			: null
-	const Preview = previewKey ? PREVIEWS[previewKey] : undefined
-
-	if (Preview) {
-		return <Preview />
-	}
+	const [loading, setLoading] = useState(true)
 
 	return (
 		<SmoothScrollProvider>
+			<AnimatePresence>
+				{loading && (
+					<Preloader key='preloader' onComplete={() => setLoading(false)} />
+				)}
+			</AnimatePresence>
 			<ColorStory />
 			<PaperWash />
 			<MagicGarden />
@@ -57,3 +58,4 @@ export default function App(): ReactElement {
 		</SmoothScrollProvider>
 	)
 }
+

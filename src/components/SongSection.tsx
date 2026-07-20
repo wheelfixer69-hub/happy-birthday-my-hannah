@@ -40,22 +40,6 @@ export function SongSection() {
 
 					<RibbonBow />
 
-					<Reveal className="song__player" delay={0.25}>
-						{content.spotifyEmbed ? (
-							<iframe
-								title="Spotify player"
-								src={content.spotifyEmbed}
-								height="152"
-								allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture"
-								loading="lazy"
-							/>
-						) : (
-							<p className="song__player-empty">
-								Add a Spotify embed link in <code>src/data/content.ts</code> to
-								play it here.
-							</p>
-						)}
-					</Reveal>
 				</div>
 
 				<div className="song__stage">

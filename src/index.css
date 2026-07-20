@@ -14,6 +14,9 @@
 /* Base document styles + hidden scrollbar (the page still scrolls,
    the bar just never shows) */
 html {
+	/* Framer Motion's useScroll measures target sections against this scroll
+	   container. A positioned root gives those offsets a stable reference. */
+	position: relative;
 	-webkit-font-smoothing: antialiased;
 	text-rendering: optimizeLegibility;
 	scrollbar-width: none; /* Firefox */
@@ -3599,4 +3602,207 @@ section.scene.letter--pinned {
 	.letter--pinned .letter__portrait-caption {
 		display: none;
 	}
+}
+
+/* =========================== PRELOADER ========================== */
+.preloader {
+	position: fixed;
+	inset: 0;
+	z-index: 9999;
+	display: grid;
+	place-items: center;
+	overflow: hidden;
+	background:
+		radial-gradient(60% 50% at 18% 14%, rgba(222, 175, 194, 0.35), transparent 70%),
+		radial-gradient(55% 45% at 84% 78%, rgba(212, 128, 187, 0.22), transparent 70%),
+		linear-gradient(180deg, #fdf7f5 0%, var(--porcelain) 55%, #f3e3ea 100%);
+}
+
+.preloader::before {
+	content: '';
+	position: absolute;
+	inset: 0;
+	background:
+		repeating-linear-gradient(0deg, rgba(201, 116, 159, 0.05) 0 2px, transparent 2px 26px),
+		repeating-linear-gradient(90deg, rgba(201, 116, 159, 0.05) 0 2px, transparent 2px 26px);
+	pointer-events: none;
+}
+
+.preloader__petals,
+.preloader__dust-layer {
+	position: absolute;
+	inset: 0;
+	pointer-events: none;
+}
+
+.preloader__petal {
+	position: absolute;
+	top: 100%;
+	opacity: 0;
+	animation: preloader-float linear infinite;
+	will-change: transform, opacity;
+}
+
+.preloader__petal--t0 { color: var(--petal); }
+.preloader__petal--t1 { color: var(--rose); }
+.preloader__petal--t2 { color: var(--blossom); }
+
+@keyframes preloader-float {
+	0% { transform: translateY(0) rotate(-8deg); opacity: 0; }
+	12% { opacity: 0.75; }
+	85% { opacity: 0.5; }
+	100% { transform: translateY(-118vh) rotate(24deg); opacity: 0; }
+}
+
+.preloader__flowers {
+	position: absolute;
+	width: clamp(150px, 22vw, 300px);
+	opacity: 0.9;
+	pointer-events: none;
+}
+
+.preloader__flowers--bl { left: -2%; bottom: -3%; transform: rotate(8deg); }
+.preloader__flowers--tr { right: -2%; top: -3%; transform: rotate(188deg); }
+
+.preloader__dust-layer {
+	z-index: 0;
+	display: grid;
+	place-items: center;
+	overflow: hidden;
+	opacity: 0.5;
+}
+
+.preloader__dust {
+	width: min(50%, 34rem);
+	height: 50%;
+	object-fit: contain;
+	animation: preloader-twinkle 3.2s ease-in-out infinite;
+}
+
+@keyframes preloader-twinkle {
+	0%, 100% { opacity: 0.32; }
+	50% { opacity: 0.6; }
+}
+
+.preloader__card {
+	position: relative;
+	z-index: 1;
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+	gap: 0.35rem;
+	padding: clamp(2.2rem, 5vw, 3rem) clamp(2.6rem, 7vw, 4.2rem) clamp(2rem, 4.5vw, 2.6rem);
+	border: 1px solid rgba(201, 116, 159, 0.35);
+	border-radius: 20px;
+	background: linear-gradient(180deg, #fffdfc 0%, #fbf1f1 100%);
+	box-shadow: 0 24px 60px -30px rgba(169, 85, 128, 0.45), 0 6px 18px -10px rgba(169, 85, 128, 0.25);
+	animation: preloader-breathe 4.5s ease-in-out infinite;
+}
+
+.preloader__card::before {
+	content: '';
+	position: absolute;
+	inset: 9px;
+	border: 1px solid rgba(201, 116, 159, 0.28);
+	border-radius: 13px;
+	pointer-events: none;
+}
+
+@keyframes preloader-breathe {
+	0%, 100% { transform: scale(1); }
+	50% { transform: scale(1.012); }
+}
+
+.preloader__butterfly {
+	position: absolute;
+	top: -34px;
+	right: -38px;
+	width: clamp(64px, 8vw, 92px);
+	pointer-events: none;
+	animation: preloader-flutter 5s ease-in-out infinite;
+}
+
+@keyframes preloader-flutter {
+	0%, 100% { transform: translateY(0) rotate(-6deg); }
+	50% { transform: translateY(-12px) rotate(7deg); }
+}
+
+.preloader__eyebrow {
+	margin: 0;
+	font-size: 0.68rem;
+	letter-spacing: 0.32em;
+	text-transform: uppercase;
+	color: var(--rose);
+	opacity: 0.85;
+}
+
+.preloader__name,
+.preloader__phrase {
+	margin: 0;
+	font-family: var(--font-whimsy, cursive);
+	color: var(--rose-deep);
+}
+
+.preloader__name { font-size: clamp(2.1rem, 5vw, 2.8rem); line-height: 1.1; }
+.preloader__phrase { margin-top: 0.7rem; font-size: clamp(1.05rem, 2.6vw, 1.3rem); color: var(--rose); }
+
+.preloader__count {
+	margin: 0.35rem 0 0;
+	font-family: var(--font-display, serif);
+	font-size: clamp(3.2rem, 9vw, 5rem);
+	line-height: 1;
+	font-variant-numeric: tabular-nums;
+	color: var(--ink);
+}
+
+.preloader__pct { margin-left: 0.08em; font-size: 0.4em; color: var(--rose); }
+
+.preloader__ribbon {
+	position: relative;
+	width: min(240px, 58vw);
+	height: 4px;
+	margin-top: 0.9rem;
+	border-radius: 999px;
+	background: rgba(222, 175, 194, 0.5);
+}
+
+.preloader__ribbon-fill {
+	position: absolute;
+	inset: 0 auto 0 0;
+	border-radius: inherit;
+	background: linear-gradient(90deg, var(--petal), var(--rose-deep));
+}
+
+.preloader__ribbon-heart {
+	position: absolute;
+	top: 50%;
+	transform: translate(-50%, -54%);
+	font-size: 0.85rem;
+	color: var(--rose-deep);
+}
+
+.preloader__kiss {
+	position: absolute;
+	right: -26px;
+	bottom: -30px;
+	width: clamp(70px, 9vw, 100px);
+	opacity: 0;
+	transform: scale(1.5) rotate(-14deg);
+	transition: opacity 0.45s ease, transform 0.45s cubic-bezier(0.34, 1.56, 0.64, 1);
+	pointer-events: none;
+}
+
+.preloader__kiss--on { opacity: 0.95; transform: scale(1) rotate(-8deg); }
+
+@media (max-width: 640px) {
+	.preloader__flowers { width: clamp(110px, 34vw, 170px); }
+	.preloader__butterfly { top: -30px; right: -18px; }
+	.preloader__kiss { right: -12px; bottom: -22px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+	.preloader__card,
+	.preloader__dust,
+	.preloader__butterfly,
+	.preloader__petal { animation: none; }
 }
