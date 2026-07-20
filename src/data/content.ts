@@ -72,6 +72,8 @@ const polaroidCaptions = [
 	'my birthday girl 😚',
 ]
 
+const base = import.meta.env.BASE_URL
+
 export const content: SiteContent = {
 	name: 'HANNAH',
 	fullName: 'Hannah Condada',
@@ -103,22 +105,22 @@ export const content: SiteContent = {
 	songArtist: 'JVKE',
 	songLine: 'For the love of my life\nShe’s got glow on her face\nA glorious look in her eyes\nMy angel of light',
 	// REPLACE: drop the song file at public/audio/golden-hour.mp3
-	songAudio: '/audio/golden-hour.mp3',
+	songAudio: `${base}audio/golden-hour.mp3`,
 	ageLabel: 'years of being the main character',
 
 	// REPLACE: drop photo-1.jpg ... photo-4.jpg into /public/photos
 		photos: [
-			{ src: '/photos/photo-1.heic', caption: 'one of a kind' },
-			{ src: '/photos/photo-2.jpeg', caption: 'my hannah' },
-			{ src: '/photos/photo-3.jpg', caption: 'a wanderer, an explorer, an artist' },
-			{ src: '/photos/photo-4.jpeg', caption: 'my baobei :3' },
+			{ src: `${base}photos/photo-1.jpg`, caption: 'one of a kind' }, // ⚠️ convert this from .heic to .jpg first!
+			{ src: `${base}photos/photo-2.jpeg`, caption: 'my hannah' },
+			{ src: `${base}photos/photo-3.jpg`, caption: 'a wanderer, an explorer, an artist' },
+			{ src: `${base}photos/photo-4.jpeg`, caption: 'my baobei :3' },
 		],
 
 polaroids: Array.from({ length: 24 }, (_, i) => {
         const id = i + 1;
         const ext = jpegIndexes.includes(id) ? 'jpeg' : 'jpg';
         return {
-            src: `/photos/polaroid-${id}.${ext}`,
+            src: `${base}photos/polaroid-${id}.${ext}`,
             caption: polaroidCaptions[i % polaroidCaptions.length],
         };
     }),
