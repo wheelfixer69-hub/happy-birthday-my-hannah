@@ -82,6 +82,22 @@ export function Photobooth({ open, onClose }: PhotoboothProps): ReactElement | n
 	)
 	const [active, setActive] = useState(0)
 	const [filter, setFilter] = useState<string>('none')
+
+	const normalizeSlot = (s: any) => {
+		if (!s) return null
+		if (Array.isArray(s)) {
+			const [x, y, w, h] = s
+			return { cx: x + w / 2, cy: y + h / 2, w, h, rotate: 0 }
+		}
+		// support object shape { cx, cy, w, h, rotate }
+		return {
+			cx: s.cx ?? (s[0] ?? 0),
+			cy: s.cy ?? (s[1] ?? 0),
+			w: s.w ?? (s[2] ?? 0),
+			h: s.h ?? (s[3] ?? 0),
+			rotate: s.rotate ?? 0,
+		}
+	}
 	const [hasStream, setHasStream] = useState(false)
 	const [cameraError, setCameraError] = useState<string | null>(null)
 	const [countdown, setCountdown] = useState<number | null>(null)
@@ -282,8 +298,10 @@ export function Photobooth({ open, onClose }: PhotoboothProps): ReactElement | n
 		const slot = frame.slots[slotIndex]
 		if (!video || !slot || video.readyState < 2) return null
 
-		const tw = Math.max(2, Math.round(slot[2] * frame.w * 2))
-		const th = Math.max(2, Math.round(slot[3] * frame.h * 2))
+		const s = normalizeSlot(slot)
+		if (!s) return null
+		const tw = Math.max(2, Math.round(s.w * frame.w * 2))
+		const th = Math.max(2, Math.round(s.h * frame.h * 2))
 		const canvas = document.createElement('canvas')
 		canvas.width = tw
 		canvas.height = th
@@ -304,7 +322,6 @@ export function Photobooth({ open, onClose }: PhotoboothProps): ReactElement | n
 		ctx.save()
 		ctx.translate(tw, 0)
 		ctx.scale(-1, 1)
-		ctx.filter = PHOTOBOOTH_FILTERS[filter] ?? 'none'
 		ctx.drawImage(video, sx, sy, cw, ch, 0, 0, tw, th)
 		ctx.restore()
 		return canvas.toDataURL('image/jpeg', 0.9)
@@ -362,9 +379,10 @@ export function Photobooth({ open, onClose }: PhotoboothProps): ReactElement | n
 		const img = new Image()
 		img.onload = () => {
 			const slot = frame.slots[slotIndex]
-			if (!slot) return
-			const tw = Math.round(slot[2] * frame.w * 2)
-			const th = Math.round(slot[3] * frame.h * 2)
+			const s = normalizeSlot(slot)
+			if (!s) return
+			const tw = Math.round(s.w * frame.w * 2)
+			const th = Math.round(s.h * frame.h * 2)
 			const ar = tw / th
 			let cw = img.width
 			let ch = img.width / ar
@@ -379,7 +397,6 @@ export function Photobooth({ open, onClose }: PhotoboothProps): ReactElement | n
 			canvas.height = th
 			const ctx = canvas.getContext('2d')
 			if (!ctx) return
-			ctx.filter = PHOTOBOOTH_FILTERS[filter] ?? 'none'
 			ctx.drawImage(img, sx, sy, cw, ch, 0, 0, tw, th)
 			const data = canvas.toDataURL('image/jpeg', 0.9)
 			setShots((prev) => {
@@ -419,14 +436,26 @@ export function Photobooth({ open, onClose }: PhotoboothProps): ReactElement | n
 		const ctx = canvas.getContext('2d')
 		if (!ctx) return
 
-		for (let i = 0; i < frame.slots.length; i++) {
-			const shot = shots[i]
-			const slot = frame.slots[i]
-			if (!shot || !slot) continue
-			const im = await loadImage(shot)
-			if (!im) continue
-			coverDraw(ctx, im, slot[0] * W, slot[1] * H, slot[2] * W, slot[3] * H)
+		if (frame.bg) {
+			const bg = await loadImage(frame.bg)
+			if (bg) ctx.drawImage(bg, 0, 0, W, H)
 		}
+		for (let i = 0; i < frame.slots.length; i++) {
+		const shot = shots[i]
+		const raw = frame.slots[i]
+		if (!shot || !raw) continue
+		const slot = normalizeSlot(raw)
+		if (!slot) continue
+		const im = await loadImage(shot)
+		if (!im) continue
+		ctx.save()
+		ctx.translate(slot.cx * W, slot.cy * H)
+		ctx.rotate((slot.rotate ?? 0) * Math.PI / 180)
+		ctx.filter = PHOTOBOOTH_FILTERS[filter] ?? 'none'   // ← add this
+		coverDraw(ctx, im, -slot.w * W / 2, -slot.h * H / 2, slot.w * W, slot.h * H)
+		ctx.filter = 'none'                                  // ← reset before frame/bg draws
+		ctx.restore()
+	}
 		const fr = await loadImage(frame.src)
 		if (fr) ctx.drawImage(fr, 0, 0, W, H)
 
@@ -438,17 +467,18 @@ export function Photobooth({ open, onClose }: PhotoboothProps): ReactElement | n
 	}
 
 	const filled = shots.filter(Boolean).length
-	const slot = frame.slots[active]
+	const rawSlot = frame.slots[active]
+	const slot = normalizeSlot(rawSlot)
 	const showLive = hasStream && !!slot && shots[active] == null
 
 	const videoStyle: CSSProperties | undefined =
 		showLive && slot
 			? {
 					display: 'block',
-					left: `${slot[0] * 100}%`,
-					top: `${slot[1] * 100}%`,
-					width: `${slot[2] * 100}%`,
-					height: `${slot[3] * 100}%`,
+					left: `${(slot.cx - slot.w / 2) * 100}%`,
+					top: `${(slot.cy - slot.h / 2) * 100}%`,
+					width: `${slot.w * 100}%`,
+					height: `${slot.h * 100}%`,
 					filter: PHOTOBOOTH_FILTERS[filter] ?? 'none',
 				}
 			: { display: 'none' }
@@ -546,36 +576,50 @@ export function Photobooth({ open, onClose }: PhotoboothProps): ReactElement | n
 								className="photobooth__stage"
 								style={{ aspectRatio: `${frame.w} / ${frame.h}` }}
 							>
+								{frame.bg ? (
+									<img
+										className="photobooth__bg"
+										src={frame.bg}
+										alt=""
+										aria-hidden="true"
+										draggable={false}
+									/>
+								) : null}
 								<div className="photobooth__slot-layer">
-									{frame.slots.map((s, i) => (
-										<button
-											key={i}
-											type="button"
-											className={[
-												'photobooth__slot',
-												shots[i] ? 'is-filled' : '',
-												i === active ? 'is-active' : '',
-											]
-												.filter(Boolean)
-												.join(' ')}
-											style={{
-												left: `${s[0] * 100}%`,
-												top: `${s[1] * 100}%`,
-												width: `${s[2] * 100}%`,
-												height: `${s[3] * 100}%`,
-											}}
-											onClick={() => setActive(i)}
-											aria-label={`Photo slot ${i + 1}`}
-										>
-											{shots[i] ? (
-												<img src={shots[i] ?? ''} alt="" />
-											) : (
-												<span className="photobooth__slot-plus" aria-hidden="true">
-													+
-												</span>
-											)}
-										</button>
-									))}
+									{frame.slots.map((raw, i) => {
+										const s = normalizeSlot(raw)
+										if (!s) return null
+										return (
+											<button
+												key={i}
+												type="button"
+												className={[
+													'photobooth__slot',
+													shots[i] ? 'is-filled' : '',
+													i === active ? 'is-active' : '',
+												]
+													.filter(Boolean)
+													.join(' ')}
+												style={{
+													left: `${(s.cx - s.w / 2) * 100}%`,
+													top: `${(s.cy - s.h / 2) * 100}%`,
+													width: `${s.w * 100}%`,
+													height: `${s.h * 100}%`,
+													transform: s.rotate ? `rotate(${s.rotate}deg)` : undefined,
+												}}
+												onClick={() => setActive(i)}
+												aria-label={`Photo slot ${i + 1}`}
+											>
+												{shots[i] ? (
+													<img src={shots[i] ?? ''} alt="" style={{ filter: PHOTOBOOTH_FILTERS[filter] ?? 'none' }} />
+												) : (
+													<span className="photobooth__slot-plus" aria-hidden="true">
+														+
+													</span>
+												)}
+											</button>
+										)
+									})}
 								</div>
 
 								<video
@@ -620,7 +664,7 @@ export function Photobooth({ open, onClose }: PhotoboothProps): ReactElement | n
 								<div className="photobooth__note photobooth__note--error">
 									<p>{cameraError}</p>
 								</div>
-							) : null}
+								) : null}
 
 							<div className="photobooth__group">
 								<span className="photobooth__glabel">Filter</span>
